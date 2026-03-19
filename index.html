@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100 Pedagogas Dijeron</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #6C3FC5;
+    --purple-light: #9B6EF0;
+    --purple-dark: #3D1A8C;
+    --gold: #F5C842;
+    --gold-dark: #C9981A;
+    --red: #E8443A;
+    --green: #2CC97A;
+    --bg: #0F0A1E;
+    --surface: #1A1230;
+    --surface2: #231842;
+    --border: rgba(255,255,255,0.08);
+    --text: #F0EAF8;
+    --text-muted: rgba(240,234,248,0.55);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background stars */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(108,63,197,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 80%, rgba(61,26,140,0.2) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 2.5rem; }
+  .header-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #1A0E00;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 8vw, 72px);
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--text);
+    text-shadow: 0 0 40px rgba(108,63,197,0.5);
+  }
+  .header h1 span { color: var(--gold); }
+  .header p { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+
+  /* Scoreboard */
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 2rem;
+  }
+  .team-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .team-card:hover { transform: translateY(-2px); }
+  .team-card.active {
+    border-color: var(--purple-light);
+    background: rgba(108,63,197,0.15);
+    box-shadow: 0 0 24px rgba(108,63,197,0.2);
+  }
+  .team-card .label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+  .team-card .score { font-family: 'Bebas Neue', sans-serif; font-size: 52px; line-height: 1; color: var(--text); }
+  .team-card.active .score { color: var(--gold); }
+  .team-card .delta { font-size: 12px; color: var(--green); margin-top: 4px; height: 18px; }
+  .vs {
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--text-muted);
+  }
+
+  /* Question nav pills */
+  .q-nav {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  .q-pill {
+    width: 40px; height: 40px; border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .q-pill:hover { border-color: var(--purple-light); color: var(--text); }
+  .q-pill.active { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 600; }
+  .q-pill.done { background: rgba(44,201,122,0.15); border-color: var(--green); color: var(--green); }
+  .q-pill.final-pill { background: rgba(232,68,58,0.15); border-color: var(--red); color: var(--red); }
+  .q-pill.final-pill.active { background: var(--red); color: #fff; }
+
+  /* Question card */
+  .q-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .q-card.is-final { border-color: rgba(232,68,58,0.4); background: rgba(232,68,58,0.06); }
+  .q-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--purple-light); font-weight: 600; margin-bottom: 10px;
+  }
+  .q-tag.final-tag { color: var(--red); }
+  .q-tag::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+    display: inline-block;
+  }
+  .q-text { font-size: 17px; line-height: 1.5; color: var(--text); font-weight: 400; }
+
+  /* Strikes */
+  .strikes-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .strikes-label { font-size: 12px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-right: 4px; }
+  .strike-box {
+    width: 32px; height: 32px; border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: transparent;
+    transition: all 0.2s;
+  }
+  .strike-box.hit {
+    background: rgba(232,68,58,0.15);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* Answers */
+  .answers { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+  .answer-row {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 56px;
+  }
+  .answer-row:hover:not(.revealed) {
+    border-color: var(--purple-light);
+    background: var(--surface2);
+    transform: translateX(3px);
+  }
+  .answer-row.revealed {
+    border-color: rgba(44,201,122,0.4);
+    background: rgba(44,201,122,0.06);
+    cursor: default;
+    animation: revealPop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .answer-row.revealed.final-a {
+    border-color: rgba(245,200,66,0.5);
+    background: rgba(245,200,66,0.06);
+  }
+  @keyframes revealPop {
+    0% { transform: scale(0.97); opacity: 0.5; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .ans-num {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .answer-row.revealed .ans-num {
+    background: var(--green); border-color: var(--green); color: #0a1f14;
+  }
+  .answer-row.revealed.final-a .ans-num {
+    background: var(--gold); border-color: var(--gold); color: #1A0E00;
+  }
+  .ans-body { flex: 1; }
+  .ans-text { font-size: 14px; color: var(--text); }
+  .ans-placeholder { font-size: 14px; color: var(--text-muted); font-style: italic; }
+  .ans-pts { font-family: 'Bebas Neue', sans-serif; font-size: 22px; min-width: 64px; text-align: right; }
+  .ans-pts.shown { color: var(--green); }
+  .ans-pts.shown.final-pts { color: var(--gold); }
+  .ans-pts.hidden { color: var(--border); }
+
+  .ans-moderator {
+    font-size: 14px;
+    color: var(--gold);
+    font-style: italic;
+    opacity: 0.85;
+  }
+  .ans-pts-mod {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    min-width: 64px;
+    text-align: right;
+    color: rgba(245,200,66,0.55);
+  }
+
+  /* Moderator mode */
+  .mod-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(245,200,66,0.08);
+    border: 1.5px solid rgba(245,200,66,0.25);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 1.5rem;
+    gap: 12px;
+  }
+  .mod-bar-left { display: flex; align-items: center; gap: 10px; flex: 1; flex-wrap: wrap; }
+  .mod-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+  .mod-label { font-size: 13px; color: var(--gold); font-weight: 500; }
+  .mod-desc { font-size: 12px; color: var(--text-muted); }
+  .mod-toggle {
+    padding: 6px 14px; border-radius: 6px;
+    border: 1.5px solid rgba(245,200,66,0.4);
+    background: transparent;
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .mod-toggle:hover { background: rgba(245,200,66,0.12); }
+  .mod-toggle.on { background: var(--gold); color: #1A0E00; border-color: var(--gold); }
+  .ans-moderator { font-size: 13px; color: rgba(245,200,66,0.75); font-style: italic; }
+  .ans-pts-mod { font-size: 12px; color: rgba(245,200,66,0.5); text-align: right; font-family: 'DM Sans', sans-serif; min-width: 64px; }
+
+  /* Controls */
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 9px 18px; border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface2); border-color: rgba(255,255,255,0.15); transform: translateY(-1px); }
+  .btn:active { transform: scale(0.97); }
+  .btn.purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .btn.purple:hover { background: var(--purple-light); border-color: var(--purple-light); }
+  .btn.green { background: rgba(44,201,122,0.15); border-color: var(--green); color: var(--green); }
+  .btn.red { background: rgba(232,68,58,0.12); border-color: var(--red); color: var(--red); }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: #1A0E00; }
+
+  /* Points flash */
+  #pts-flash {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    color: var(--green);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 9999;
+    text-shadow: 0 0 40px rgba(44,201,122,0.6);
+    transition: none;
+  }
+  #pts-flash.gold-flash { color: var(--gold); text-shadow: 0 0 40px rgba(245,200,66,0.6); }
+
+  hr.div { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+  /* Winner overlay */
+  #winner {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,10,30,0.92);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem;
+  }
+  #winner.show { display: flex; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .winner-trophy { font-size: 72px; margin-bottom: 1rem; }
+  .winner-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 8vw, 64px);
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(245,200,66,0.4);
+    margin-bottom: 8px;
+  }
+  .winner-scores {
+    font-size: 18px; color: var(--text-muted); margin-bottom: 2rem;
+  }
+  .winner-scores strong { color: var(--text); }
+
+  @media (max-width: 520px) {
+    .scoreboard { grid-template-columns: 1fr 32px 1fr; gap: 8px; }
+    .team-card { padding: 1rem; }
+    .team-card .score { font-size: 38px; }
+    .controls { gap: 6px; }
+    .btn { padding: 8px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <div class="header-badge">Juego de Preguntas</div>
+    <h1>100 <span>Pedagogas</span> Dijeron</h1>
+    <p>Selecciona el equipo activo · Haz clic en una respuesta para revelarla</p>
+  </div>
+
+  <div class="scoreboard">
+    <div class="team-card active" id="t1" onclick="selectTeam(0)">
+      <div class="label">Equipo 1</div>
+      <div class="score" id="s0">0</div>
+      <div class="delta" id="d0"></div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="team-card" id="t2" onclick="selectTeam(1)">
+      <div class="label">Equipo 2</div>
+      <div class="score" id="s1">0</div>
+      <div class="delta" id="d1"></div>
+    </div>
+  </div>
+
+  <div class="q-nav" id="qnav"></div>
+  <div id="main"></div>
+
+</div>
+
+<div id="pts-flash">+0</div>
+
+<div id="winner">
+  <div class="winner-trophy">🏆</div>
+  <div class="winner-title" id="wt"></div>
+  <div class="winner-scores" id="ws"></div>
+  <button class="btn gold" onclick="resetGame()">Jugar de nuevo</button>
+</div>
+
+<script>
+const Q = [
+  { id:1, label:"Pregunta 1", final:false,
+    text:"¿El comportamiento de la estudiante fue incorrecto? ¿Por qué?",
+    answers:[
+      {t:"Uso de lenguaje ofensivo", p:30},
+      {t:"Falta de respeto a la docente", p:25},
+      {t:"Es una forma de ciberacoso", p:20},
+      {t:"Afecta la reputación de la maestra", p:15},
+      {t:"Falta de control emocional", p:10},
+    ]
+  },
+  { id:2, label:"Pregunta 2", final:false,
+    text:"¿Cuáles son los objetivos de la maestra en esta situación?",
+    answers:[
+      {t:"Corregir la conducta", p:30},
+      {t:"Hacer que la estudiante asuma responsabilidad", p:25},
+      {t:"Dar ejemplo al grupo", p:20},
+      {t:"Proteger su autoridad", p:15},
+      {t:"Reparar el daño (disculpa)", p:10},
+    ]
+  },
+  { id:3, label:"Pregunta 3", final:false,
+    text:"¿Cómo debió haber abordado la maestra la mala conducta?",
+    answers:[
+      {t:"Hablar en privado", p:30},
+      {t:"Mantener la calma", p:25},
+      {t:"Fomentar reflexión", p:20},
+      {t:"Actuar con respeto y ética", p:15},
+      {t:"Aplicar normas escolares", p:10},
+    ]
+  },
+  { id:4, label:"Pregunta 4", final:false,
+    text:"¿Debió la maestra justificar la acción de la estudiante o tomar otro enfoque?",
+    answers:[
+      {t:"No justificar, pero comprender emociones", p:30},
+      {t:"Aplicar empatía con límites", p:25},
+      {t:"Fomentar responsabilidad", p:20},
+      {t:"Enfoque formativo, no punitivo", p:15},
+      {t:"Guiarse por valores profesionales", p:10},
+    ]
+  },
+  { id:5, label:"Pregunta 5", final:false,
+    text:"Si las acciones de la maestra fueron incorrectas, ¿por qué?",
+    answers:[
+      {t:"Exhibió públicamente a la estudiante", p:30},
+      {t:"Actuó desde lo emocional", p:25},
+      {t:"Usó lenguaje inapropiado", p:20},
+      {t:"No respetó la dignidad de la alumna", p:15},
+      {t:"No actuó con ética profesional", p:10},
+    ]
+  },
+  { id:6, label:"Pregunta 6", final:false,
+    text:"¿El ciberacoso es diferente al acoso cara a cara? ¿Cómo?",
+    answers:[
+      {t:"Llega a más personas", p:30},
+      {t:"Permanece en internet", p:25},
+      {t:"Puede ser anónimo", p:20},
+      {t:"Ocurre fuera del aula pero impacta dentro", p:15},
+      {t:"Es más difícil de controlar", p:10},
+    ]
+  },
+  { id:7, label:"Pregunta 7", final:false,
+    text:"¿Cómo deberían los docentes tratar este tipo de conductas?",
+    answers:[
+      {t:"Promover respeto y convivencia", p:30},
+      {t:"Educar sobre uso responsable de redes", p:25},
+      {t:"Intervenir de forma justa", p:20},
+      {t:"Aplicar normas institucionales", p:15},
+      {t:"Apoyar emocionalmente", p:10},
+    ]
+  },
+  { id:8, label:"Pregunta 8", final:false,
+    text:"¿Deberían seguir un estándar o usar su propio criterio?",
+    answers:[
+      {t:"Ambos (equilibrio)", p:30},
+      {t:"Seguir códigos de ética", p:25},
+      {t:"Usar criterio profesional", p:20},
+      {t:"Priorizar el bienestar del alumno", p:15},
+      {t:"Basarse en valores (respeto, justicia)", p:10},
+    ]
+  },
+  { id:9, label:"Ronda Final", final:true,
+    text:"¿Qué es lo más importante en la ética docente?",
+    answers:[
+      {t:"Respeto", p:60},
+      {t:"Profesionalismo", p:50},
+      {t:"Justicia", p:40},
+      {t:"Responsabilidad", p:30},
+      {t:"Bienestar del alumno", p:20},
+    ]
+  }
+];
+
+let modMode = false;
+let G = freshState();
+
+function freshState() {
+  return {
+    cur: 0,
+    revealed: Q.map(q => q.answers.map(() => false)),
+    scores: [0, 0],
+    roundPts: [0, 0],
+    strikes: [0, 0],
+    active: 0,
+    done: Q.map(() => false)
+  };
+}
+
+function toggleMod() { modMode = !modMode; render(); }
+
+function selectTeam(t) {
+  G.active = t;
+  document.getElementById('t1').className = 'team-card' + (t===0?' active':'');
+  document.getElementById('t2').className = 'team-card' + (t===1?' active':'');
+}
+
+function reveal(qi, ai) {
+  if (G.revealed[qi][ai]) return;
+  G.revealed[qi][ai] = true;
+  const pts = Q[qi].answers[ai].p;
+  G.scores[G.active] += pts;
+  G.roundPts[G.active] += pts;
+  flashPts(pts, Q[qi].final);
+  updateScores();
+  render();
+}
+
+function addStrike() {
+  G.strikes[G.active] = Math.min(3, G.strikes[G.active] + 1);
+  render();
+}
+
+function clearStrikes() { G.strikes[G.active] = 0; render(); }
+
+function revealAll() {
+  Q[G.cur].answers.forEach((a, i) => {
+    if (!G.revealed[G.cur][i]) {
+      G.revealed[G.cur][i] = true;
+      G.scores[G.active] += a.p;
+      G.roundPts[G.active] += a.p;
+    }
+  });
+  updateScores();
+  render();
+}
+
+function nextRound() {
+  G.done[G.cur] = true;
+  G.roundPts = [0, 0];
+  G.strikes = [0, 0];
+  if (G.cur < Q.length - 1) { G.cur++; }
+  else { showWinner(); }
+  render();
+}
+
+function goTo(i) { G.cur = i; render(); }
+
+function flashPts(pts, isFinal) {
+  const el = document.getElementById('pts-flash');
+  el.textContent = '+' + pts;
+  el.className = isFinal ? 'gold-flash' : '';
+  el.style.transition = 'none';
+  el.style.opacity = '1';
+  el.style.transform = 'translate(-50%, -50%) scale(1.2)';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+      el.style.opacity = '0';
+      el.style.transform = 'translate(-50%, -80%) scale(0.9)';
+    });
+  });
+}
+
+function updateScores() {
+  [0,1].forEach(i => {
+    document.getElementById('s'+i).textContent = G.scores[i];
+    document.getElementById('d'+i).textContent = G.roundPts[i] > 0 ? '+' + G.roundPts[i] + ' esta ronda' : '';
+  });
+}
+
+function showWinner() {
+  const w = document.getElementById('winner');
+  const wt = document.getElementById('wt');
+  const ws = document.getElementById('ws');
+  if (G.scores[0] > G.scores[1]) {
+    wt.textContent = 'Equipo 1 Gana!';
+    ws.innerHTML = '<strong>' + G.scores[0] + ' pts</strong> vs ' + G.scores[1] + ' pts';
+  } else if (G.scores[1] > G.scores[0]) {
+    wt.textContent = 'Equipo 2 Gana!';
+    ws.innerHTML = '<strong>' + G.scores[1] + ' pts</strong> vs ' + G.scores[0] + ' pts';
+  } else {
+    wt.textContent = 'Empate!';
+    ws.innerHTML = 'Ambos equipos con <strong>' + G.scores[0] + ' pts</strong>';
+  }
+  w.classList.add('show');
+}
+
+function resetGame() {
+  G = freshState();
+  document.getElementById('winner').classList.remove('show');
+  updateScores();
+  render();
+}
+
+function render() {
+  const q = Q[G.cur];
+
+  // Nav
+  document.getElementById('qnav').innerHTML = Q.map((qq, i) => {
+    let cls = 'q-pill';
+    if (i === G.cur) cls += qq.final ? ' active final-pill' : ' active';
+    else if (G.done[i]) cls += ' done';
+    else if (qq.final) cls += ' final-pill';
+    return `<button class="${cls}" onclick="goTo(${i})">${qq.final ? 'F' : qq.id}</button>`;
+  }).join('');
+
+  // Main area
+  const isFinal = q.final;
+  const modBar = `
+    <div class="mod-bar">
+      <div class="mod-bar-left">
+        <div class="mod-dot"></div>
+        <span class="mod-label">Modo moderador</span>
+        <span class="mod-desc">${modMode ? 'Ves las respuestas ocultas — solo tú' : 'Respuestas ocultas para todos'}</span>
+      </div>
+      <button class="mod-toggle ${modMode ? 'on' : ''}" onclick="toggleMod()">${modMode ? 'Ocultar respuestas' : 'Ver respuestas'}</button>
+    </div>`;
+  const html = `
+    ${modBar}
+    <div class="q-card ${isFinal ? 'is-final' : ''}">
+      <div class="q-tag ${isFinal ? 'final-tag' : ''}">${q.label}${isFinal ? ' — Doble Puntos' : ''}</div>
+      <div class="q-text">${q.text}</div>
+    </div>
+
+    <div class="strikes-row">
+      <span class="strikes-label">Fallos</span>
+      ${[0,1,2].map(i => `<div class="strike-box ${G.strikes[G.active] > i ? 'hit' : ''}">✕</div>`).join('')}
+    </div>
+
+    <div class="answers">
+      ${q.answers.map((a, i) => {
+        const rev = G.revealed[G.cur][i];
+        let bodyHtml;
+        if (rev) {
+          bodyHtml = `<div class="ans-text">${a.t}</div>`;
+        } else if (modMode) {
+          bodyHtml = `<div class="ans-moderator">${a.t}</div>`;
+        } else {
+          bodyHtml = `<div class="ans-placeholder">Respuesta ${i+1} — clic para revelar</div>`;
+        }
+        const ptsHtml = rev
+          ? `<div class="ans-pts ${isFinal ? 'shown final-pts' : 'shown'}">+${a.p}</div>`
+          : modMode
+            ? `<div class="ans-pts-mod">${a.p} pts</div>`
+            : `<div class="ans-pts hidden">???</div>`;
+        return `<div class="answer-row ${rev ? 'revealed' : ''} ${rev && isFinal ? 'final-a' : ''}" onclick="${rev ? '' : `reveal(${G.cur},${i})`}">
+          <div class="ans-num">${i+1}</div>
+          <div class="ans-body">${bodyHtml}</div>
+          ${ptsHtml}
+        </div>`;
+      }).join('')}
+    </div>
+
+    <hr class="div">
+
+    <div class="controls">
+      <button class="btn red" onclick="addStrike()">+ Fallo</button>
+      <button class="btn" onclick="clearStrikes()">Limpiar fallos</button>
+      <button class="btn green" onclick="revealAll()">Revelar todo</button>
+      <button class="btn purple" onclick="nextRound()">${G.cur < Q.length - 1 ? 'Siguiente pregunta →' : 'Ver ganador →'}</button>
+    </div>
+  `;
+  document.getElementById('main').innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
